@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bagan Turnamen Classmeet</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Google -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .print-area {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: white !important;
+            }
+            body {
+                background: white !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col">
+
+    <!-- Header (No Print) -->
+    <header class="no-print bg-indigo-600 text-white shadow-md py-5 px-6 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 p-2.5 rounded-xl">
+                    <i data-lucide="trophy" class="w-8 h-8 text-yellow-300"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-extrabold tracking-tight">Panitia Classmeet</h1>
+                    <p class="text-sm text-indigo-100 font-medium">Sistem Bagan Turnamen Gugur (16 Peserta)</p>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap gap-2">
+                <button onclick="shuffleTeams()" class="flex items-center gap-2 bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-2 rounded-lg font-semibold text-sm transition-all shadow-sm border border-indigo-500/30">
+                    <i data-lucide="shuffle" class="w-4 h-4"></i>
+                    Acak Posisi Kelas
+                </button>
+                <button onclick="resetTournament()" class="flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-lg font-semibold text-sm transition-all shadow-sm">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    Reset Bagan
+                </button>
+                <button onclick="window.print()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-semibold text-sm transition-all shadow-sm">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    Cetak / Simpan PDF
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 print-area">
+        
+        <!-- Info & Petunjuk (No Print) -->
+        <div class="no-print bg-white border border-slate-200 rounded-2xl p-5 mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-sm">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 text-xs font-bold">i</span>
+                    Petunjuk Penggunaan Bagan
+                </h2>
+                <p class="text-sm text-slate-500 mt-1">
+                    Klik nama kelas pada bagan untuk langsung <strong class="text-indigo-600">meloloskan mereka ke babak berikutnya</strong>. Anda juga bisa mengisi skor di kotak input yang disediakan secara langsung!
+                </p>
+            </div>
+            <div class="bg-indigo-50 border border-indigo-100 px-4 py-3 rounded-xl flex items-center gap-3 w-full md:w-auto">
+                <i data-lucide="users" class="w-6 h-6 text-indigo-600 shrink-0"></i>
+                <div>
+                    <div class="text-xs font-semibold text-indigo-400 uppercase tracking-wider">Total Peserta</div>
+                    <div class="text-sm font-bold text-slate-800">16 Kelas Terdaftar</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tournament Bracket Area (Horizontal Scrollable) -->
+        <div class="overflow-x-auto pb-8">
+            <div class="min-w-[1200px] flex gap-8 items-stretch justify-between py-4 px-2">
+                
+                <!-- ROUND 1: 16 BESAR -->
+                <div class="flex-1 flex flex-col justify-around gap-4 min-w-[260px]">
+                    <div class="text-center font-bold text-xs uppercase tracking-widest text-slate-400 bg-slate-100 border border-slate-200 py-2 rounded-lg mb-2 shadow-sm no-print">
+                        Babak 16 Besar
+                    </div>
+                    <div class="print:block hidden text-center font-bold text-sm border-b-2 border-slate-800 pb-1 mb-4">
+                        BABAK 16 BESAR
+                    </div>
+                    <div id="round-0" class="flex flex-col gap-6 justify-between h-full">
+                        <!-- Matches injected here -->
+                    </div>
+                </div>
+
+                <!-- CONNECTOR COLUMN 1 -->
+                <div class="w-4 flex flex-col justify-around text-slate-300 no-print pointer-events-none">
+                    <!-- Connectors visual placeholder -->
+                </div>
+
+                <!-- ROUND 2: PEREMPAT FINAL -->
+                <div class="flex-1 flex flex-col justify-around gap-8 min-w-[260px]">
+                    <div class="text-center font-bold text-xs uppercase tracking-widest text-indigo-500 bg-indigo-50 border border-indigo-100 py-2 rounded-lg mb-2 shadow-sm no-print">
+                        Perempat Final
+                    </div>
+                    <div class="print:block hidden text-center font-bold text-sm border-b-2 border-indigo-800 pb-1 mb-4">
+                        PEREMPAT FINAL
+                    </div>
+                    <div id="round-1" class="flex flex-col gap-12 justify-around h-full">
+                        <!-- Matches injected here -->
+                    </div>
+                </div>
+
+                <!-- ROUND 3: SEMIFINAL -->
+                <div class="flex-1 flex flex-col justify-around gap-16 min-w-[260px]">
+                    <div class="text-center font-bold text-xs uppercase tracking-widest text-amber-500 bg-amber-50 border border-amber-100 py-2 rounded-lg mb-2 shadow-sm no-print">
+                        Semifinal
+                    </div>
+                    <div class="print:block hidden text-center font-bold text-sm border-b-2 border-amber-800 pb-1 mb-4">
+                        SEMIFINAL
+                    </div>
+                    <div id="round-2" class="flex flex-col gap-24 justify-around h-full">
+                        <!-- Matches injected here -->
+                    </div>
+                </div>
+
+                <!-- ROUND 4: FINAL -->
+                <div class="flex-1 flex flex-col justify-center gap-24 min-w-[260px]">
+                    <div class="text-center font-bold text-xs uppercase tracking-widest text-rose-500 bg-rose-50 border border-rose-100 py-2 rounded-lg mb-2 shadow-sm no-print">
+                        Grand Final
+                    </div>
+                    <div class="print:block hidden text-center font-bold text-sm border-b-2 border-rose-800 pb-1 mb-4">
+                        GRAND FINAL
+                    </div>
+                    <div id="round-3" class="flex flex-col justify-center h-full">
+                        <!-- Matches injected here -->
+                    </div>
+                </div>
+
+                <!-- CHAMPION STAGE -->
+                <div class="w-[280px] flex flex-col justify-center items-center">
+                    <div class="text-center font-bold text-xs uppercase tracking-widest text-yellow-600 bg-yellow-50 border border-yellow-200 py-2 px-6 rounded-lg mb-6 shadow-sm w-full no-print">
+                        Juara Classmeet
+                    </div>
+                    <div class="print:block hidden text-center font-bold text-sm border-b-2 border-yellow-500 pb-1 mb-6 w-full">
+                        JUARA UTAMA
+                    </div>
+                    <div class="bg-gradient-to-br from-yellow-400 via-amber-500 to-orange-500 text-white rounded-3xl p-6 shadow-xl w-full border-4 border-yellow-200 text-center relative overflow-hidden group">
+                        <!-- Decorative glow -->
+                        <div class="absolute -inset-2 bg-gradient-to-r from-yellow-300 to-orange-400 opacity-20 blur-xl group-hover:opacity-40 transition-all duration-500"></div>
+                        
+                        <div class="relative z-10 flex flex-col items-center">
+                            <div class="bg-white/20 p-4 rounded-full mb-4 animate-bounce">
+                                <i data-lucide="crown" class="w-12 h-12 text-yellow-100"></i>
+                            </div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-100">🏆 Sang Juara 🏆</span>
+                            <div id="champion-name" class="text-2xl font-black mt-2 drop-shadow-md min-h-[40px] flex items-center justify-center">
+                                Belum Ditentukan
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer (No Print) -->
+    <footer class="no-print bg-slate-100 border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-auto">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-medium">Dibuat khusus untuk Panitia Classmeet • 16 Kelas Terdaftar</p>
+            <p class="mt-1">© 2026 Bagan Turnamen Otomatis. Seluruh Hak Cipta Dilindungi.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript logic -->
+    <script>
+        // Database awal sesuai input pengguna
+        const defaultClasses = [
+            "X AKL 1", "X AKL 2", "X AKL 3",
+            "X PM 1", "X PM 2", "X PM 3",
+            "X MPLB 1", "X MPLB 2", "X MPLB 3",
+            "X PPLG",
+            "XI AKL 1", "XI AKL 2",
+            "XI PM 1", "XI PM 2",
+            "XI MPLB 1", "XI PPLG"
+        ];
+
+        let tournamentState = {
+            // Babak 0 (16 besar): 8 Match
+            // Babak 1 (perempat): 4 Match
+            // Babak 2 (semifinal): 2 Match
+            // Babak 3 (final): 1 Match
+            rounds: [
+                Array(8).fill(null).map(() => ({ t1: '', t2: '', s1: '', s2: '', winner: null })),
+                Array(4).fill(null).map(() => ({ t1: '', t2: '', s1: '', s2: '', winner: null })),
+                Array(2).fill(null).map(() => ({ t1: '', t2: '', s1: '', s2: '', winner: null })),
+                Array(1).fill(null).map(() => ({ t1: '', t2: '', s1: '', s2: '', winner: null }))
+            ],
+            champion: null
+        };
+
+        // Load data jika ada di LocalStorage, jika tidak, inisialisasi default
+        function initTournament(shuffle = false) {
+            const savedState = localStorage.getItem('classmeet_tournament');
+            if (savedState && !shuffle) {
+                tournamentState = JSON.parse(savedState);
+            } else {
+                let list = [...defaultClasses];
+                if (shuffle) {
+                    list.sort(() => Math.random() - 0.5);
+                }
+                
+                // Isi Babak Pertama
+                tournamentState.rounds = [
+                    Array(8).fill(null).map(() => ({ t1: '', t2: '', s1: '', s2: '', winner: null })),
+                    Array(4).fill(null).map(() => ({ t1: '', t2: '', s1: '', s2: '', winner: null })),
+                    Array(2).fill(null).map(() => ({ t1: '', t2: '', s1: '', s2: '', winner: null })),
+                    Array(1).fill(null).map(() => ({ t1: '', t2: '', s1: '', s2: '', winner: null }))
+                ];
+                tournamentState.champion = null;
+
+                for (let i = 0; i < 8; i++) {
+                    tournamentState.rounds[0][i].t1 = list[i * 2] || '';
+                    tournamentState.rounds[0][i].t2 = list[i * 2 + 1] || '';
+                }
+                saveState();
+            }
+            renderBracket();
+        }
+
+        function saveState() {
+            localStorage.setItem('classmeet_tournament', JSON.stringify(tournamentState));
+        }
+
+        function shuffleTeams() {
+            if (confirm("Apakah Anda yakin ingin mengacak ulang seluruh posisi kelas? Semua progres pemenang & skor saat ini akan hilang.")) {
+                initTournament(true);
+            }
+        }
+
+        function resetTournament() {
+            if (confirm("Apakah Anda yakin ingin menyetel ulang bagan? Ini akan mengembalikan posisi tanding ke susunan awal/default.")) {
+                localStorage.removeItem('classmeet_tournament');
+                initTournament(false);
+            }
+        }
+
+        // Set Pemenang dan otomatis memajukan tim ke babak selanjutnya
+        function selectWinner(roundIndex, matchIndex, winnerNum) {
+            const match = tournamentState.rounds[roundIndex][matchIndex];
+            const winningTeam = winnerNum === 1 ? match.t1 : match.t2;
+
+            if (!winningTeam) return; // Jika slot kosong tidak bisa menang
+
+            match.winner = winnerNum;
+            saveState();
+
+            // Jika ini babak final, tentukan Juara!
+            if (roundIndex === 3) {
+                tournamentState.champion = winningTeam;
+                saveState();
+                renderBracket();
+                return;
+            }
+
+            // Maju ke babak berikutnya
+            const nextRoundIndex = roundIndex + 1;
+            const nextMatchIndex = Math.floor(matchIndex / 2);
+            const isFirstSlotInNextMatch = matchIndex % 2 === 0;
+
+            if (isFirstSlotInNextMatch) {
+                tournamentState.rounds[nextRoundIndex][nextMatchIndex].t1 = winningTeam;
+            } else {
+                tournamentState.rounds[nextRoundIndex][nextMatchIndex].t2 = winningTeam;
+            }
+
+            // Reset status pemenang di babak selanjutnya jika tim diubah di babak awal
+            clearSubsequentRounds(nextRoundIndex, nextMatchIndex, isFirstSlotInNextMatch);
+
+            saveState();
+            renderBracket();
+        }
+
+        // Fungsi rekursif untuk membersihkan sisa pertandingan ke depan jika pemenang babak lalu diganti
+        function clearSubsequentRounds(startRound, matchIndex, isSlot1) {
+            if (startRound >= 4) return;
+            
+            const match = tournamentState.rounds[startRound][matchIndex];
+            
+            // Hapus winner di match ini jika ada perubahan
+            match.winner = null;
+
+            // Bersihkan babak selanjutnya lagi
+            const nextRoundIndex = startRound + 1;
+            const nextMatchIndex = Math.floor(matchIndex / 2);
+            const isFirstSlotInNextMatch = matchIndex % 2 === 0;
+
+            if (nextRoundIndex < 4) {
+                if (isFirstSlotInNextMatch) {
+                    tournamentState.rounds[nextRoundIndex][nextMatchIndex].t1 = '';
+                } else {
+                    tournamentState.rounds[nextRoundIndex][nextMatchIndex].t2 = '';
+                }
+                clearSubsequentRounds(nextRoundIndex, nextMatchIndex, isFirstSlotInNextMatch);
+            } else {
+                tournamentState.champion = null;
+            }
+        }
+
+        // Update Skor secara real-time
+        function updateScore(roundIndex, matchIndex, playerNum, val) {
+            const match = tournamentState.rounds[roundIndex][matchIndex];
+            if (playerNum === 1) {
+                match.s1 = val;
+            } else {
+                match.s2 = val;
+            }
+            saveState();
+        }
+
+        // Render struktur visual bagan
+        function renderBracket() {
+            for (let r = 0; r < 4; r++) {
+                const roundContainer = document.getElementById(`round-${r}`);
+                roundContainer.innerHTML = '';
+
+                tournamentState.rounds[r].forEach((match, mIdx) => {
+                    const isWinner1 = match.winner === 1;
+                    const isWinner2 = match.winner === 2;
+
+                    const matchCard = document.createElement('div');
+                    matchCard.className = "bg-white border border-slate-200 hover:border-indigo-300 rounded-xl shadow-sm overflow-hidden transition-all duration-200 flex flex-col";
+                    
+                    matchCard.innerHTML = `
+                        <!-- Header Match/Nomor Pertandingan (No Print) -->
+                        <div class="no-print bg-slate-50 border-b border-slate-100 px-3 py-1 flex justify-between items-center text-[10px] font-bold text-slate-400">
+                            <span>MATCH ${mIdx + 1}</span>
+                            ${match.winner ? '<span class="text-emerald-500 flex items-center gap-0.5"><i data-lucide="check" class="w-3 h-3"></i>SELESAI</span>' : '<span>BELUM SELESAI</span>'}
+                        </div>
+
+                        <!-- Tim Atas -->
+                        <div class="flex items-center justify-between border-b border-slate-100 group">
+                            <button onclick="selectWinner(${r}, ${mIdx}, 1)" 
+                                    title="Pilih sebagai pemenang"
+                                    class="flex-1 text-left px-4 py-3 flex items-center justify-between transition-all outline-none ${isWinner1 ? 'bg-emerald-50 text-emerald-800 font-bold' : isWinner2 ? 'text-slate-300' : 'hover:bg-slate-50 text-slate-700 font-semibold'}">
+                                <span class="flex items-center gap-2">
+                                    <span class="inline-block w-2 h-2 rounded-full ${isWinner1 ? 'bg-emerald-500' : 'bg-transparent'}"></span>
+                                    ${match.t1 || '<span class="text-slate-300 italic font-normal">Menunggu...</span>'}
+                                </span>
+                                ${isWinner1 ? '<i data-lucide="trophy" class="w-4 h-4 text-emerald-600"></i>' : ''}
+                            </button>
+                            <input type="text" 
+                                   placeholder="-" 
+                                   value="${match.s1}" 
+                                   oninput="updateScore(${r}, ${mIdx}, 1, this.value)" 
+                                   class="w-12 h-12 text-center border-l border-slate-100 focus:bg-indigo-50 font-bold text-slate-700 outline-none transition-all" />
+                        </div>
+
+                        <!-- Tim Bawah -->
+                        <div class="flex items-center justify-between group">
+                            <button onclick="selectWinner(${r}, ${mIdx}, 2)" 
+                                    title="Pilih sebagai pemenang"
+                                    class="flex-1 text-left px-4 py-3 flex items-center justify-between transition-all outline-none ${isWinner2 ? 'bg-emerald-50 text-emerald-800 font-bold' : isWinner1 ? 'text-slate-300' : 'hover:bg-slate-50 text-slate-700 font-semibold'}">
+                                <span class="flex items-center gap-2">
+                                    <span class="inline-block w-2 h-2 rounded-full ${isWinner2 ? 'bg-emerald-500' : 'bg-transparent'}"></span>
+                                    ${match.t2 || '<span class="text-slate-300 italic font-normal">Menunggu...</span>'}
+                                </span>
+                                ${isWinner2 ? '<i data-lucide="trophy" class="w-4 h-4 text-emerald-600"></i>' : ''}
+                            </button>
+                            <input type="text" 
+                                   placeholder="-" 
+                                   value="${match.s2}" 
+                                   oninput="updateScore(${r}, ${mIdx}, 2, this.value)" 
+                                   class="w-12 h-12 text-center border-l border-slate-100 focus:bg-indigo-50 font-bold text-slate-700 outline-none transition-all" />
+                        </div>
+                    `;
+                    roundContainer.appendChild(matchCard);
+                });
+            }
+
+            // Update Tampilan Juara
+            const championDiv = document.getElementById('champion-name');
+            if (tournamentState.champion) {
+                championDiv.innerHTML = `🏆 ${tournamentState.champion} 🏆`;
+                championDiv.className = "text-2xl font-black mt-2 drop-shadow-md text-yellow-50 animate-pulse";
+            } else {
+                championDiv.innerHTML = "Belum Ditentukan";
+                championDiv.className = "text-sm font-semibold mt-2 text-amber-200 italic";
+            }
+
+            // Re-render Lucide Icons agar ikon baru ikut termuat
+            lucide.createIcons();
+        }
+
+        // Jalankan aplikasi pertama kali saat halaman dibuka
+        window.onload = () => {
+            initTournament();
+        };
+    </script>
+</body>
+</html>
